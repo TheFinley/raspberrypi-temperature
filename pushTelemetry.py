@@ -49,7 +49,8 @@ def read_logs():
     combined.sort_index(inplace=True)
     combined = combined[~combined.index.duplicated(keep='last')]
     combined.loc[combined['temp'] == 85.0, 'temp'] = None
-    combined['temp'].interpolate(inplace=True)
+    # Assign back: inplace on a column is chained assignment, which pandas 3 ignores.
+    combined['temp'] = combined['temp'].interpolate()
     return combined
 
 
