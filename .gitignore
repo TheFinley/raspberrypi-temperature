@@ -25,3 +25,6 @@ dashboard/dist/
 Thumbs.db
 
 !pushTelemetry.py
+
+# Dev-only copy of a rooms.json from the Pi 5 (refreshed by hand; never shipped)
+dashboard/src/mock/rooms-pi5.json
