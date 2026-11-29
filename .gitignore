@@ -26,5 +26,5 @@ Thumbs.db
 
 !pushTelemetry.py
 
-# Dev-only copy of a rooms.json from the Pi 5 (refreshed by hand; never shipped)
-dashboard/src/mock/rooms-pi5.json
+# Local dev settings (e.g. PI5_SSH for the live Rooms preview); never committed
+dashboard/.env.local
