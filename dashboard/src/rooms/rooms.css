@@ -1,8 +1,5 @@
 /* Rooms page. Builds on components.css (cards, header, containers). */
 
-.tag--link { text-decoration: none; }
-.tag--link:hover { color: var(--color-text-primary); border-color: var(--color-text-secondary); }
-.tag--current { border-color: var(--color-accent); color: var(--color-accent); }
 .tag--mock { border-color: var(--color-warning); color: var(--color-warning); }
 
 /* ── Room cards ── */

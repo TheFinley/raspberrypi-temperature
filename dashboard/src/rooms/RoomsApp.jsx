@@ -56,13 +56,13 @@ function alignLegacy(labels, legacy) {
 }
 
 function OverlapNote({ room, legacyData, mock }) {
-  const pairs = room.temp.map((t, i) => [t, legacyData[i]]).filter(([, l]) => l != null)
+  const pairs = room.temp.map((t, i) => [t, legacyData[i]]).filter(([t, l]) => t != null && l != null)
   if (pairs.length < 6) return null
   const diff = pairs.reduce((s, [t, l]) => s + (t - l), 0) / pairs.length
   const word = diff >= 0 ? 'warmer' : 'cooler'
   return (
     <p className="overlap-note">
-      Over these {pairs.length} hours, the {room.name.toLowerCase()} sensor read on average{' '}
+      Over these {pairs.length} hours, {room.name} read on average{' '}
       <strong>{Math.abs(diff).toFixed(2)} °C {word}</strong> than the old DS18B20 by the window and vent.
       {mock && <em> (Made-up room data, so this number means nothing yet.)</em>}
     </p>
@@ -79,7 +79,7 @@ function OutdoorNote({ rooms, outdoor, mock }) {
   const avg = gaps.reduce((a, b) => a + b, 0) / gaps.length
   return (
     <p className="overlap-note">
-      Over these {gaps.length} hours the house (average of the floors) was{' '}
+      Over these {gaps.length} hours the house (average of the sensors) was{' '}
       <strong>{avg.toFixed(1)} °C warmer</strong> than outside.
       {mock && <em> (Made-up data.)</em>}
     </p>

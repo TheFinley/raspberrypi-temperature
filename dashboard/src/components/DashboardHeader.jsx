@@ -10,6 +10,8 @@ function DashboardHeader() {
       <div className="dashboard-header__tags">
         <span className="tag tag--live">● Live</span>
         <span className="tag">Netlify Edge</span>
+        <span className="tag tag--current">Overview</span>
+        <a className="tag tag--link" href="/rooms.html">Rooms</a>
       </div>
     </header>
   )

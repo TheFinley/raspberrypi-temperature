@@ -14,8 +14,9 @@ export function ago(s) {
 
 function roomStatus(room) {
   const mins = (Date.now() - parseStamp(room.current.last_seen)) / 60000
-  if (mins > 120) return { level: 'critical', note: 'No reading for over 2 h' }
-  if (mins > 30) return { level: 'warning', note: 'Reading is late' }
+  // SNZB-02D reports only on change (plus about hourly), so a quiet hour is normal.
+  if (mins > 12 * 60) return { level: 'critical', note: 'No reading for over 12 h' }
+  if (mins > 3 * 60) return { level: 'warning', note: 'Reading is late' }
   if (room.current.battery != null && room.current.battery < 20) return { level: 'warning', note: 'Battery low' }
   return { level: 'nominal', note: null }
 }
@@ -36,21 +37,23 @@ export function RoomCard({ room, color }) {
           <span className="room-dot" style={{ background: color }} />
           {room.name}
         </p>
-        <span className="room-card__sensor">{room.sensor}</span>
+        {room.sensor && <span className="room-card__sensor">{room.sensor}</span>}
       </div>
       <div className="room-card__readings">
         <div className="metric-card__value">
           <span className="metric-card__number">{c.temp.toFixed(1)}</span>
           <span className="metric-card__unit">°C</span>
         </div>
-        <div className="room-card__humidity">
-          <span className="room-card__humidity-number">{c.humidity}</span>
-          <span className="metric-card__unit">% RH</span>
-          <span className="room-card__humidity-note">{humidityNote(c.humidity)}</span>
-        </div>
+        {c.humidity != null && (
+          <div className="room-card__humidity">
+            <span className="room-card__humidity-number">{c.humidity}</span>
+            <span className="metric-card__unit">% RH</span>
+            <span className="room-card__humidity-note">{humidityNote(c.humidity)}</span>
+          </div>
+        )}
       </div>
       <p className="metric-card__subtitle">
-        {ago(c.last_seen)} · battery {c.battery}%
+        {ago(c.last_seen)}{c.battery != null && ` · battery ${c.battery}%`}
         {note && <span className={`room-card__note room-card__note--${level}`}> · {note}</span>}
       </p>
     </div>
