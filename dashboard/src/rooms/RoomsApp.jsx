@@ -103,6 +103,10 @@ function RoomsApp() {
     const humSeries = rooms.map(r => ({ label: r.name, color: r.color, data: r.humidity }))
     const outdoorData = data.outdoor ? cut(data.outdoor.temp) : null
     const outdoorSeries = outdoorData ? [{ label: data.outdoor.name, color: OUTDOOR_COLOR, data: outdoorData }] : null
+    // Feels like: wind chill in the cold, humidex in the heat, else the temperature (Pi 5 pushRooms.py).
+    if (outdoorSeries && data.outdoor.feels?.some(v => v != null)) {
+      outdoorSeries.push({ label: 'Feels like (wind chill / humidex)', color: OUTDOOR_COLOR, data: cut(data.outdoor.feels), dashed: true })
+    }
     return { labels, rooms, legacyData, tempSeries, humSeries, outdoorData, outdoorSeries }
   }, [data, legacy, range])
 
