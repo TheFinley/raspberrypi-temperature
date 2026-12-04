@@ -85,6 +85,12 @@ export function OutdoorCard({ outdoor, color }) {
         </div>
         <span className="room-card__humidity-note">{CONDITIONS[c.condition] ?? c.condition}</span>
       </div>
+      {c.wind_kmh != null && (
+        <p className="metric-card__subtitle">
+          {c.feels_kind ? `${c.feels_kind === 'humidex' ? 'Humidex' : 'Wind chill'} ${c.feels_like} °C · ` : ''}
+          wind {c.wind_kmh} km/h
+        </p>
+      )}
       <p className="metric-card__subtitle">{ago(c.last_seen)} · Home Assistant forecast</p>
     </div>
   )
