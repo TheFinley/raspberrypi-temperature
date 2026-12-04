@@ -1,0 +1,120 @@
+/* Rooms page. Builds on components.css (cards, header, containers). */
+
+.tag--mock { border-color: var(--color-warning); color: var(--color-warning); }
+
+/* ── Room cards ── */
+.room-card__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+}
+
+.room-card__sensor {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--color-text-secondary);
+}
+
+.room-dot {
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  margin-right: 0.45rem;
+  vertical-align: 0.05rem;
+}
+
+.room-card__readings {
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-lg);
+  flex-wrap: wrap;
+}
+
+.room-card__humidity {
+  display: flex;
+  align-items: baseline;
+  gap: 0.3rem;
+}
+
+.room-card__humidity-number {
+  font-size: 1.5rem;
+  font-weight: 600;
+  font-family: var(--font-mono);
+  line-height: 1;
+}
+
+.room-card__humidity-note {
+  font-size: 0.72rem;
+  color: var(--color-text-secondary);
+  margin-left: 0.2rem;
+}
+
+.room-card__state { font-size: 1.9rem; }
+
+.room-card__note--warning { color: var(--color-warning); }
+.room-card__note--critical { color: var(--color-critical); }
+
+/* ── Toolbar ── */
+.rooms-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  flex-wrap: wrap;
+}
+
+.rooms-toolbar__updated {
+  font-size: 0.78rem;
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono);
+}
+
+.range-picker {
+  display: inline-flex;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.range-picker__btn {
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  border: 0;
+  border-left: 1px solid var(--color-border);
+  padding: 0.3rem 0.85rem;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.range-picker__btn:first-child { border-left: 0; }
+.range-picker__btn:hover { color: var(--color-text-primary); }
+.range-picker__btn--on { background: var(--color-border); color: var(--color-text-primary); }
+
+/* ── Chart legend ── */
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-sm);
+  font-size: 0.78rem;
+  color: var(--color-text-secondary);
+}
+
+.chart-legend__item { display: inline-flex; align-items: center; gap: 0.4rem; }
+
+.chart-legend__swatch {
+  width: 1.1rem;
+  border-top: 2px solid;
+}
+
+.chart-legend__swatch--dashed { border-top-style: dashed; }
+
+.overlap-note {
+  margin-top: var(--spacing-md);
+  font-size: 0.82rem;
+  color: var(--color-text-secondary);
+}
+
+.overlap-note strong { color: var(--color-text-primary); font-weight: 600; }

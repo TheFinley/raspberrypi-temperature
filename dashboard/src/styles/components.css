@@ -52,6 +52,11 @@
   color: var(--color-nominal);
 }
 
+/* Page links (Overview / Rooms), shared by both pages. */
+.tag--link { text-decoration: none; }
+.tag--link:hover { color: var(--color-text-primary); border-color: var(--color-text-secondary); }
+.tag--current { border-color: var(--color-accent); color: var(--color-accent); }
+
 /* ── Metrics Grid ── */
 .metrics-grid {
   display: grid;

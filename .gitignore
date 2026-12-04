@@ -25,3 +25,6 @@ dashboard/dist/
 Thumbs.db
 
 !pushTelemetry.py
+
+# Local dev settings (e.g. PI5_SSH for the live Rooms preview); never committed
+dashboard/.env.local
