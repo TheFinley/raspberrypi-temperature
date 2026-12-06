@@ -88,7 +88,7 @@ function OutdoorNote({ rooms, outdoor, mock }) {
 
 function RoomsApp() {
   const { rooms: data, legacy, status, error } = useRooms()
-  const [range, setRange] = useState('7d')
+  const [range, setRange] = useState('24h')
 
   const view = useMemo(() => {
     if (!data) return null
