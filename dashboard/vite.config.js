@@ -13,10 +13,11 @@ export default defineConfig(({ mode }) => {
     server: { host: '127.0.0.1', allowedHosts: ['.ts.net'] },
     build: {
       rollupOptions: {
-        // Two pages: the DS18B20 overview (index.html) and the room sensors (rooms.html).
+        // Two pages: the room sensors (index.html, main page since 2026-12-08) and the
+        // Sensor 1 overview (overview.html). /rooms.html redirects to / (public/_redirects).
         input: {
           main: 'index.html',
-          rooms: 'rooms.html',
+          overview: 'overview.html',
         },
       },
     },

@@ -2,6 +2,17 @@ export function parseStamp(s) {
   return s ? new Date(s.replace(/\//g, '-').replace(' ', 'T')) : null
 }
 
+// Clock time of a stamp (house time, as written by the Pi): "12:09", or "Dec 7, 12:09" if not
+// today. Shown once, in the header, as the time of the last push.
+export function clock(s) {
+  const d = parseStamp(s)
+  if (!d) return '—'
+  const t = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })
+  return d.toDateString() === new Date().toDateString()
+    ? t
+    : `${d.toLocaleDateString([], { month: 'short', day: 'numeric' })}, ${t}`
+}
+
 export function ago(s) {
   const d = parseStamp(s)
   if (!d) return '—'

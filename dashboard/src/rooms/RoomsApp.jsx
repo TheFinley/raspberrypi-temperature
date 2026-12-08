@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import DashboardLayout from '../layouts/DashboardLayout.jsx'
 import AnalyticsContainer from '../components/AnalyticsContainer.jsx'
-import { RoomCard, ContactCard, OutdoorCard, ago } from './RoomCard.jsx'
+import { RoomCard, ContactCard, OutdoorCard, clock, parseStamp } from './RoomCard.jsx'
 import RoomsChart from './RoomsChart.jsx'
 import { useRooms } from './useRooms.js'
 
@@ -15,18 +15,18 @@ const RANGES = [
   { key: '30d', label: '30 days', hours: 720 },
 ]
 
-function Header({ mock }) {
+function Header({ mock, lastUpdated }) {
   return (
     <header className="dashboard-header">
       <div>
         <h1 className="dashboard-header__title">Rooms</h1>
         <span className="dashboard-header__subtitle">
-          Raspberry Pi 5 · Zigbee · SNZB-02D temperature &amp; humidity · 5-min sync
+          Raspberry Pi 5 · Zigbee · SNZB-02D temperature &amp; humidity · 5-min sync · last {clock(lastUpdated)}
         </span>
       </div>
       <nav className="dashboard-header__tags">
         {mock && <span className="tag tag--mock">Preview · made-up data</span>}
-        <a className="tag tag--link" href="/">Overview</a>
+        <a className="tag tag--link" href="/overview.html">Overview</a>
         <span className="tag tag--current">Rooms</span>
       </nav>
     </header>
@@ -47,11 +47,18 @@ function RangePicker({ value, onChange }) {
   )
 }
 
+// Switch-over to the Pi 5 (2026-12-08 12:10): from the 12:00 hour on, recent_temp.json holds
+// Sensor 1, not the DS18B20, so the old line ends there (else it would repeat Sensor 1).
+const SWITCH_LABEL = 'Dec 08 12:00'
+const SWITCH_TIME = new Date('2026-12-08T12:00:00')
+
 // Old DS18B20 values lined up with the rooms' hourly labels (same "Nov 28 22:00" format).
-function alignLegacy(labels, legacy) {
+function alignLegacy(labels, legacy, lastUpdated) {
   if (!legacy) return null
   const byLabel = new Map(legacy.labels.map((l, i) => [l, legacy.values[i]]))
-  const aligned = labels.map(l => byLabel.get(l) ?? null)
+  let cutAt = labels.indexOf(SWITCH_LABEL)
+  if (cutAt < 0) cutAt = parseStamp(lastUpdated) > SWITCH_TIME ? 0 : labels.length // all after / all before
+  const aligned = labels.map((l, i) => (i < cutAt ? byLabel.get(l) ?? null : null))
   return aligned.some(v => v != null) ? aligned : null
 }
 
@@ -95,7 +102,7 @@ function RoomsApp() {
     const hours = RANGES.find(r => r.key === range).hours
     const cut = arr => arr.slice(-hours)
     const labels = cut(data.labels)
-    const legacyAll = alignLegacy(data.labels, legacy)
+    const legacyAll = alignLegacy(data.labels, legacy, data.last_updated)
     const legacyData = legacyAll ? cut(legacyAll) : null
     const rooms = data.rooms.map((r, i) => ({ ...r, color: ROOM_COLORS[i % ROOM_COLORS.length], temp: cut(r.temp), humidity: cut(r.humidity) }))
     const tempSeries = rooms.map(r => ({ label: r.name, color: r.color, data: r.temp }))
@@ -118,7 +125,7 @@ function RoomsApp() {
 
   return (
     <DashboardLayout>
-      <Header mock={mock} />
+      <Header mock={mock} lastUpdated={data.last_updated} />
 
       <div className="metrics-grid">
         {view.rooms.map(r => <RoomCard key={r.id} room={r} color={r.color} />)}
@@ -127,7 +134,6 @@ function RoomsApp() {
       </div>
 
       <div className="rooms-toolbar">
-        <span className="rooms-toolbar__updated">Updated {ago(data.last_updated)}</span>
         <RangePicker value={range} onChange={setRange} />
       </div>
 

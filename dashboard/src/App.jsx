@@ -40,14 +40,9 @@ function App() {
     return <div className="app-error">Failed to load telemetry — {errorMessage}</div>
   }
 
-  const [datePart, timePart] = (lastUpdated || '').split(' ')
-  const syncCardStatus = syncStatus === 'error' ? 'critical'
-                       : syncStatus === 'fetching' ? 'warning'
-                       : 'nominal'
-
   return (
     <DashboardLayout>
-      <DashboardHeader />
+      <DashboardHeader lastUpdated={lastUpdated} syncFailed={syncStatus === 'error'} />
       <MetricsGrid>
         <MetricCard
           title="Ambient Temperature"
@@ -55,13 +50,6 @@ function App() {
           unit="°C"
           subtitle={`Last recorded ${timeSince(lastUpdated)}`}
           status={getTempStatus(currentTemp)}
-        />
-        <MetricCard
-          title="Last Sync"
-          value={timePart}
-          unit=""
-          subtitle={datePart}
-          status={syncCardStatus}
         />
       </MetricsGrid>
       <AnalyticsContainer>
