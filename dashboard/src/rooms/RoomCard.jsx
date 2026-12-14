@@ -71,6 +71,44 @@ export function RoomCard({ room, color }) {
   )
 }
 
+// "1 h 05 min" / "42 min"
+export function duration(min) {
+  const m = Math.round(min)
+  return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} min`
+}
+
+// Sensor 4 on a supply register: air temperature at the vent, and the furnace runs it shows.
+export function RegisterCard({ register, color }) {
+  const c = register.current
+  const mins = (Date.now() - parseStamp(c.last_seen)) / 60000
+  const level = mins > 12 * 60 ? 'critical' : mins > 3 * 60 ? 'warning' : 'nominal'
+  return (
+    <div className={`metric-card metric-card--${level} room-card`}>
+      <div className="room-card__head">
+        <p className="metric-card__title">
+          <span className="room-dot" style={{ background: color }} />
+          {register.name.replace(/ \(.*\)$/, '')}
+        </p>
+        <span className="room-card__sensor">Supply register</span>
+      </div>
+      <div className="room-card__readings">
+        <div className="metric-card__value">
+          <span className="metric-card__number">{c.temp.toFixed(1)}</span>
+          <span className="metric-card__unit">°C</span>
+        </div>
+        <span className="room-card__humidity-note">at the vent</span>
+      </div>
+      <p className="metric-card__subtitle">
+        Furnace today: {c.runs_today} {c.runs_today === 1 ? 'run' : 'runs'}, {duration(c.run_minutes_today)}
+        {c.last_run && ` · last ${clock(c.last_run)}`}
+      </p>
+      <p className="metric-card__subtitle">
+        {ago(c.last_seen)}{c.battery != null && ` · battery ${c.battery}%`}
+      </p>
+    </div>
+  )
+}
+
 const CONDITIONS = {
   'clear-night': 'Clear', cloudy: 'Cloudy', exceptional: 'Exceptional', fog: 'Fog', hail: 'Hail',
   lightning: 'Lightning', 'lightning-rainy': 'Thunderstorm', partlycloudy: 'Partly cloudy',

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import DashboardLayout from '../layouts/DashboardLayout.jsx'
 import AnalyticsContainer from '../components/AnalyticsContainer.jsx'
-import { RoomCard, ContactCard, OutdoorCard, clock, parseStamp } from './RoomCard.jsx'
+import { RoomCard, ContactCard, OutdoorCard, RegisterCard, clock, parseStamp, duration } from './RoomCard.jsx'
 import RoomsChart from './RoomsChart.jsx'
 import { useRooms } from './useRooms.js'
 
@@ -9,6 +9,8 @@ import { useRooms } from './useRooms.js'
 const ROOM_COLORS = ['#58a6ff', '#f0883e', '#a371f7', '#39c5cf']
 const LEGACY_COLOR = '#8b949e'
 const OUTDOOR_COLOR = '#d2a8ff'
+const REGISTER_COLOR = ROOM_COLORS[3] // Sensor 4's floor colour
+const FURNACE_COLOR = '#f78166'
 const RANGES = [
   { key: '24h', label: '24 h', hours: 24 },
   { key: '7d', label: '7 days', hours: 168 },
@@ -76,6 +78,31 @@ function OverlapNote({ room, legacyData, mock }) {
   )
 }
 
+// 5-min labels for the register ("Dec 13 22:05"), ending at register.end, same style as the hourly ones.
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+function stepLabels(end, stepMin, n) {
+  const last = parseStamp(end)
+  const pad = v => String(v).padStart(2, '0')
+  return Array.from({ length: n }, (_, i) => {
+    const d = new Date(last.getTime() - (n - 1 - i) * stepMin * 60000)
+    return `${MONTHS[d.getMonth()]} ${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`
+  })
+}
+
+// Furnace time over the shown range, from the register's hourly run minutes.
+function FurnaceNote({ minutes }) {
+  const known = minutes.filter(v => v != null)
+  if (!known.length) return null
+  const total = known.reduce((a, b) => a + b, 0)
+  return (
+    <p className="overlap-note">
+      Over these {known.length} hours the furnace heated for about <strong>{duration(total)}</strong>
+      {known.length >= 48 && <> (about {duration(total / (known.length / 24))} a day)</>}.
+      Estimated from the register: a run shows as the vent air warming by 2.5 °C or more.
+    </p>
+  )
+}
+
 // How much warmer the house (average of the floors) ran than outside over the shown range.
 function OutdoorNote({ rooms, outdoor, mock }) {
   const gaps = outdoor.map((o, i) => {
@@ -114,7 +141,19 @@ function RoomsApp() {
     if (outdoorSeries && data.outdoor.feels?.some(v => v != null)) {
       outdoorSeries.push({ label: 'Feels like (wind chill / humidex)', color: OUTDOOR_COLOR, data: cut(data.outdoor.feels), dashed: true })
     }
-    return { labels, rooms, legacyData, tempSeries, humSeries, outdoorData, outdoorSeries }
+    let register = null
+    const reg = data.register
+    if (reg) {
+      const n = hours * 60 / reg.step_min
+      const temp = reg.temp.slice(-n)
+      register = {
+        labels: stepLabels(reg.end, reg.step_min, reg.temp.length).slice(-n),
+        tempSeries: [{ label: `${reg.name}, 5-min peaks`, color: REGISTER_COLOR, data: temp, sharp: true }],
+        minutes: cut(reg.run_minutes),
+        runSeries: [{ label: 'Furnace run time (min per hour)', color: FURNACE_COLOR, data: cut(reg.run_minutes), bar: true }],
+      }
+    }
+    return { labels, rooms, legacyData, tempSeries, humSeries, outdoorData, outdoorSeries, register }
   }, [data, legacy, range])
 
   if (!data && status === 'fetching') return <div className="app-loading">Loading rooms…</div>
@@ -129,6 +168,7 @@ function RoomsApp() {
 
       <div className="metrics-grid">
         {view.rooms.map(r => <RoomCard key={r.id} room={r} color={r.color} />)}
+        {data.register && <RegisterCard register={data.register} color={REGISTER_COLOR} />}
         {data.outdoor && <OutdoorCard outdoor={data.outdoor} color={OUTDOOR_COLOR} />}
         {(data.contacts || []).map(c => <ContactCard key={c.id} contact={c} />)}
       </div>
@@ -141,6 +181,14 @@ function RoomsApp() {
         <RoomsChart labels={view.labels} series={view.tempSeries} unit="°C" />
         {firstFloor && view.legacyData && <OverlapNote room={firstFloor} legacyData={view.legacyData} mock={mock} />}
       </AnalyticsContainer>
+
+      {view.register && (
+        <AnalyticsContainer title="Supply register and furnace (Sensor 4)">
+          <RoomsChart labels={view.register.labels} series={view.register.tempSeries} unit="°C" />
+          <RoomsChart labels={view.labels} series={view.register.runSeries} unit="min" decimals={0} zero />
+          <FurnaceNote minutes={view.register.minutes} />
+        </AnalyticsContainer>
+      )}
 
       {view.outdoorSeries && (
         <AnalyticsContainer title="Outside">
