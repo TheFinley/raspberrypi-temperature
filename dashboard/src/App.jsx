@@ -5,6 +5,7 @@ import MetricCard from './components/MetricCard.jsx'
 import AnalyticsContainer from './components/AnalyticsContainer.jsx'
 import TelemetryChart from './components/TelemetryChart.jsx'
 import { useTelemetry } from './hooks/useTelemetry.js'
+import { parseStamp } from './utils/houseTime.js'
 
 function getTempStatus(temp) {
   if (temp > 30) return 'critical'
@@ -13,8 +14,8 @@ function getTempStatus(temp) {
 }
 
 function timeSince(dateStr) {
-  if (!dateStr) return '—'
-  const d = new Date(dateStr.replace(/\//g, '-').replace(' ', 'T'))
+  const d = parseStamp(dateStr)
+  if (!d) return '—'
   const mins = Math.round((Date.now() - d) / 60000)
   if (mins < 1) return 'just now'
   if (mins === 1) return '1 min ago'

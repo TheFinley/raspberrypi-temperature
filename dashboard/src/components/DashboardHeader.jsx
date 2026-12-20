@@ -1,4 +1,4 @@
-import { clock } from '../rooms/RoomCard.jsx'
+import { clock } from '../utils/houseTime.js'
 
 function DashboardHeader({ lastUpdated, syncFailed }) {
   return (

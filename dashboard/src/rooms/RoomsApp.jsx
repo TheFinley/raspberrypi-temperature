@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import DashboardLayout from '../layouts/DashboardLayout.jsx'
 import AnalyticsContainer from '../components/AnalyticsContainer.jsx'
-import { RoomCard, ContactCard, OutdoorCard, RegisterCard, clock, parseStamp, duration } from './RoomCard.jsx'
+import { RoomCard, ContactCard, OutdoorCard, RegisterCard, duration } from './RoomCard.jsx'
+import { clock, houseWall, parseStamp } from '../utils/houseTime.js'
 import RoomsChart from './RoomsChart.jsx'
 import { useRooms } from './useRooms.js'
 
@@ -52,7 +53,7 @@ function RangePicker({ value, onChange }) {
 // Switch-over to the Pi 5 (2026-12-08 12:10): from the 12:00 hour on, recent_temp.json holds
 // Sensor 1, not the DS18B20, so the old line ends there (else it would repeat Sensor 1).
 const SWITCH_LABEL = 'Dec 08 12:00'
-const SWITCH_TIME = new Date('2026-12-08T12:00:00')
+const SWITCH_TIME = parseStamp('2026-12-08 12:00:00')
 
 // Old DS18B20 values lined up with the rooms' hourly labels (same "Nov 28 22:00" format).
 function alignLegacy(labels, legacy, lastUpdated) {
@@ -84,8 +85,8 @@ function stepLabels(end, stepMin, n) {
   const last = parseStamp(end)
   const pad = v => String(v).padStart(2, '0')
   return Array.from({ length: n }, (_, i) => {
-    const d = new Date(last.getTime() - (n - 1 - i) * stepMin * 60000)
-    return `${MONTHS[d.getMonth()]} ${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`
+    const d = houseWall(last.getTime() - (n - 1 - i) * stepMin * 60000)
+    return `${MONTHS[d.getUTCMonth()]} ${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`
   })
 }
 
